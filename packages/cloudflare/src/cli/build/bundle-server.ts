@@ -20,7 +20,6 @@ import { patchInstrumentation } from "./patches/plugins/instrumentation.js";
 import { inlineLoadManifest } from "./patches/plugins/load-manifest.js";
 import { stubNativeAddons } from "./patches/plugins/native-addons.js";
 import { patchNextServer } from "./patches/plugins/next-server.js";
-import { patchResolveCache, patchSetWorkingDirectory } from "./patches/plugins/open-next.js";
 import { handleOptionalDependencies } from "./patches/plugins/optional-deps.js";
 import { patchPagesRouterContext } from "./patches/plugins/pages-router-context.js";
 import { patchDepdDeprecations } from "./patches/plugins/patch-depd-deprecations.js";
@@ -169,8 +168,6 @@ export async function bundleServer(buildOpts: BuildOptions, projectOpts: Project
 			patchNextServer(updater, buildOpts),
 			patchRouteModules(updater, buildOpts),
 			patchDepdDeprecations(updater),
-			patchResolveCache(updater, buildOpts),
-			patchSetWorkingDirectory(updater, buildOpts),
 			// Next.js traces the packages with the Node.js conditions, the files only used by their
 			// `workerd` build are resolved from the installed `node_modules`.
 			...(useWorkerdCondition ? [resolvePackages(buildOpts, outputPath)] : []),

@@ -3,6 +3,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { loadMiddlewareManifest } from "@opennextjs/aws/adapters/config/util.js";
 import { bundleNextServer } from "@opennextjs/aws/build/bundleNextServer.js";
@@ -253,6 +254,15 @@ async function generateBundle(
 				...(isAfter141 ? ["experimentalIncrementalCacheHandler"] : ["stableIncrementalCache"]),
 				...(isAfter152 ? [""] : ["composableCache"]),
 			],
+			// The cache handlers are not resolved from the file system on Workers.
+			replacements: [path.join(path.dirname(fileURLToPath(import.meta.url)), "util.replacement.js")],
+		}),
+		openNextReplacementPlugin({
+			name: `serverAdapterOverride ${name}`,
+			target: getCrossPlatformPathRegex("adapters/server-adapter.js"),
+			// `process.chdir` is not supported on Workers.
+			// See https://github.com/opennextjs/opennextjs-cloudflare/issues/899
+			deletes: ["setNextjsServerWorkingDirectory"],
 		}),
 
 		openNextResolvePlugin({
